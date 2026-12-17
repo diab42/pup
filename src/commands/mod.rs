@@ -90,6 +90,7 @@ pub mod obs_pipelines;
 pub mod okta;
 pub mod on_call;
 pub mod organizations;
+pub mod personal_access_tokens;
 pub mod processes;
 pub mod product_analytics;
 pub mod profiling;

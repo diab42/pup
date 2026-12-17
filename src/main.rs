@@ -2552,6 +2552,49 @@ enum Commands {
         #[command(subcommand)]
         action: OrgActions,
     },
+    /// Manage personal access tokens
+    ///
+    /// Create personal access tokens (PATs) for the current user.
+    ///
+    /// A PAT is a scoped, expiring credential tied to your user. The token
+    /// secret is returned only once, in the create response -- store it
+    /// immediately.
+    ///
+    /// EXAMPLES:
+    ///   # Create a PAT with every scope you hold, named pup-<timestamp>,
+    ///   # expiring in 30 days (all defaults)
+    ///   pup pat create
+    ///
+    ///   # Limit the PAT to specific scopes and name it
+    ///   pup personal-access-tokens create --name="CI token" --scopes="dashboards_read,metrics_read"
+    ///
+    ///   # Create a PAT with a custom lifetime
+    ///   pup pats create --name="Short-lived" --scopes="dashboards_read" --expires-in=7d
+    ///
+    ///   # Create a PAT that expires at a fixed time
+    ///   pup pats create --name="Q3 audit" --scopes="audit_logs_read" --expires-at=2026-10-01T00:00:00Z
+    ///
+    /// SCOPES:
+    ///   pup looks up the permissions your roles grant. Without --scopes, the
+    ///   token gets all of them, as they are at creation time; later role
+    ///   changes don't update the token. With --scopes, pup checks that you
+    ///   hold every listed scope and stops if you don't.
+    ///
+    /// AUTHENTICATION:
+    ///   Requires OAuth2 (via 'pup auth login') or a valid API key + Application key
+    ///   combination. With OAuth2, creating needs the user_app_keys and
+    ///   user_access_read scopes. Neither is requested by default -- opt in
+    ///   with:
+    ///     pup auth login --extra-scopes user_app_keys,user_access_read
+    #[command(
+        name = "personal-access-tokens",
+        visible_aliases = ["pats", "pat"],
+        verbatim_doc_comment
+    )]
+    PersonalAccessTokens {
+        #[command(subcommand)]
+        action: PersonalAccessTokenActions,
+    },
     /// List and search running processes
     ///
     /// Query the Datadog Processes API to list and search running processes
@@ -8310,6 +8353,37 @@ enum AppKeyActions {
         /// App key ID to delete
         #[arg(name = "app-key-id")]
         key_id: String,
+    },
+}
+
+// ---- Personal Access Tokens ----
+#[derive(Subcommand)]
+enum PersonalAccessTokenActions {
+    /// Create a personal access token for the current user
+    Create {
+        /// Token name; defaults to pup-<UTC timestamp>
+        #[arg(long, help = "Token name [default: pup-YYYYMMDD-HHMMSS in UTC]")]
+        name: Option<String>,
+        /// Comma-separated scopes you hold; defaults to all of them
+        #[arg(
+            long,
+            help = "Comma-separated scopes you hold (e.g. dashboards_read,metrics_read) [default: every scope you hold]"
+        )]
+        scopes: Option<String>,
+        /// Token lifetime from now
+        #[arg(
+            long,
+            default_value = "30d",
+            help = "Token lifetime from now (e.g. 24h, 7d, 30d)"
+        )]
+        expires_in: String,
+        /// Absolute expiration time
+        #[arg(
+            long,
+            conflicts_with = "expires_in",
+            help = "Absolute expiration time (YYYY-MM-DD or RFC3339)"
+        )]
+        expires_at: Option<String>,
     },
 }
 
@@ -22694,6 +22768,27 @@ async fn execute_cli(
                 commands::skills::path(platform.map(|p| p.as_canonical().to_string()), project)?
             }
         },
+        // --- Personal Access Tokens ---
+        Commands::PersonalAccessTokens { action } => {
+            cfg.validate_auth()?;
+            match action {
+                PersonalAccessTokenActions::Create {
+                    name,
+                    scopes,
+                    expires_in,
+                    expires_at,
+                } => {
+                    commands::personal_access_tokens::create(
+                        &cfg,
+                        name.as_deref(),
+                        scopes.as_deref(),
+                        &expires_in,
+                        expires_at.as_deref(),
+                    )
+                    .await?
+                }
+            }
+        }
         // --- Product Analytics ---
         Commands::ProductAnalytics { action } => {
             cfg.validate_auth()?;

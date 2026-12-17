@@ -45,6 +45,7 @@ pup <domain> <subgroup> <action> [options] # Nested commands
 | audit-logs | list, search | src/commands/audit_logs.rs | ✅ |
 | api-keys | list, get, create, delete | src/commands/api_keys.rs | ✅ |
 | app-keys | list, get, create, update, delete | src/commands/app_keys.rs | ✅ |
+| personal-access-tokens (pats, pat) | create | src/commands/personal_access_tokens.rs | ✅ |
 | infrastructure | hosts (list, get) | src/commands/infrastructure.rs | ✅ |
 | synthetics | tests, locations, suites, downtime | src/commands/synthetics.rs | ✅ |
 | symdb | search | src/commands/symdb.rs | ✅ |
@@ -344,6 +345,7 @@ pup infrastructure hosts list
 - **organizations** - Org settings (get, list)
 - **api-keys** - API key management (list, get, create, delete)
 - **app-keys** - Application key management (list, get, create, update, delete)
+- **personal-access-tokens** (aliases `pats`, `pat`) - Personal access token management (create)
 
 ### Cost & Usage
 - **usage** - Usage and billing (summary, hourly, monthly-resources)

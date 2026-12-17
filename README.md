@@ -174,6 +174,7 @@ list of commands as built.
 | Organizations | ✅ | `organizations get`, `organizations list` | Organization settings management |
 | API Keys | ✅ | `api-keys list`, `api-keys get`, `api-keys create`, `api-keys delete` | Full API key CRUD |
 | App Keys | ✅ | `app-keys list`, `app-keys get`, `app-keys create`, `app-keys update`, `app-keys delete` | Full application key CRUD |
+| Personal Access Tokens | ✅ | `personal-access-tokens create` (aliases `pats`, `pat`) | Create scoped, expiring PATs for the current user |
 | Service Accounts | ✅ | - | Managed via users commands |
 | Roles | ❌ | - | Only list via users |
 | AuthN Mappings | ✅ | `authn-mappings list`, `authn-mappings get`, `authn-mappings create`, `authn-mappings update`, `authn-mappings delete` | SAML/IdP attribute-to-role authentication mappings |
@@ -197,7 +198,7 @@ list of commands as built.
 | Reference Tables | ✅ | `reference-tables list`, `reference-tables get`, `reference-tables create`, `reference-tables batch-query` | **New** — Reference table management for log enrichment |
 | Miscellaneous | ✅ | `misc ip-ranges`, `misc status` | IP ranges and status |
 | App Builder | ✅ | `app-builder list`, `app-builder get`, `app-builder create`, `app-builder update`, `app-builder delete`, `app-builder publish` | Manage existing low-code apps with publish/unpublish and batch delete. Build new apps with [Datadog Apps](https://docs.datadoghq.com/actions/datadog_apps/) |
-| Key Management | ✅ | `api-keys`, `app-keys` | API key and application key CRUD (listed in Organization & Access above) |
+| Key Management | ✅ | `api-keys`, `app-keys`, `personal-access-tokens` | API key, application key, and personal access token management (listed in Organization & Access above) |
 | IP Allowlist | ❌ | - | Not yet implemented |
 
 </details>
